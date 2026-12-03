@@ -402,6 +402,184 @@ class FixItBlog {
   }
 
   /**
+   * Fix FixIt's footnote tooltips:
+   * 1. Match each footnote reference to the nearest ancestor scope's `.footnotes`
+   *    list so footnotes inside admonitions/shortcodes do not collide with main
+   *    body footnotes, and deduplicate colliding DOM IDs across scopes.
+   * 2. Render rich HTML (including MathJax-typeset LaTeX) inside CellTooltip.
+   *
+   * @returns {FixItBlog}
+   */
+  patchFootnotes() {
+    const $roots = document.querySelectorAll('.page.single .content#content');
+    if (!$roots.length) return this;
+
+    const extractFootnoteId = ($ref) => {
+      const $link = $ref.querySelector('a.footnote-ref');
+      const href = $link?.getAttribute('href') || '';
+      if (href.startsWith('#')) {
+        const raw = href.slice(1);
+        try {
+          return decodeURIComponent(raw);
+        } catch {
+          return raw;
+        }
+      }
+      return $ref.id.replace(/^fnref\d*:/, 'fn:');
+    };
+
+    const findScopedFootnoteItem = ($ref, $root, targetId) => {
+      let $scope = $ref.parentElement;
+      while ($scope && $scope !== $root.parentElement) {
+        const $footnotesList = Array.from($scope.children).find(
+          ($child) => $child.matches?.('.footnotes[role="doc-endnotes"]'),
+        );
+        if ($footnotesList) {
+          const $item = Array.from($footnotesList.querySelectorAll('li[id]')).find(
+            ($li) => $li.id === targetId,
+          );
+          if ($item) return { $footnotesList, $item };
+        }
+        $scope = $scope.parentElement;
+      }
+      return null;
+    };
+
+    const renderFootnoteHtml = ($item) => {
+      const $clone = $item.cloneNode(true);
+      $clone.querySelectorAll('.footnote-backref').forEach(($backref) => {
+        const prev = $backref.previousSibling;
+        if (prev && prev.nodeType === Node.TEXT_NODE) {
+          prev.nodeValue = prev.nodeValue.replace(/[\u00a0\s]+$/, '');
+        }
+        $backref.remove();
+      });
+      const html = $clone.innerHTML.trim();
+      return html ? `<div class="footnote-tooltip-content">${html}</div>` : '';
+    };
+
+    const tooltipInstances = [];
+    const footnoteItems = new Set();
+
+    $roots.forEach(($root) => {
+      const $allFootnotesLists = Array.from($root.querySelectorAll('.footnotes[role="doc-endnotes"]'));
+      if (!$allFootnotesLists.length) return;
+
+      const scopePrefixMap = new Map();
+      let nestedScopeIndex = 0;
+      $allFootnotesLists.forEach(($list) => {
+        if ($list.parentElement === $root) {
+          scopePrefixMap.set($list, '');
+        } else {
+          nestedScopeIndex += 1;
+          scopePrefixMap.set($list, `scope${nestedScopeIndex}-`);
+        }
+      });
+
+      const $refs = Array.from($root.querySelectorAll('sup[id^="fnref"]')).filter(
+        ($ref) => $ref.dataset.footnotePatched !== 'true',
+      );
+      const itemPairs = [];
+
+      // Resolve all matches before deduplicating DOM IDs.
+      $refs.forEach(($ref) => {
+        const targetId = extractFootnoteId($ref);
+        const match = findScopedFootnoteItem($ref, $root, targetId);
+        if (!match) return;
+        itemPairs.push({ $ref, targetId, ...match });
+      });
+
+      const renamedItems = new Map();
+      itemPairs.forEach(({ $ref, targetId, $footnotesList, $item }) => {
+        $ref.dataset.footnotePatched = 'true';
+        const prefix = scopePrefixMap.get($footnotesList) || '';
+
+        if (prefix) {
+          let newItemId = renamedItems.get($item);
+          if (!newItemId) {
+            newItemId = targetId.startsWith('fn:')
+              ? `fn:${prefix}${targetId.slice(3)}`
+              : `${prefix}${targetId}`;
+            $item.id = newItemId;
+            renamedItems.set($item, newItemId);
+          }
+
+          const oldRefId = $ref.id;
+          const newRefId = oldRefId.replace(/^(fnref\d*:)/, `$1${prefix}`);
+          $ref.id = newRefId;
+
+          const $link = $ref.querySelector('a.footnote-ref');
+          if ($link) $link.setAttribute('href', `#${newItemId}`);
+
+          $item.querySelectorAll('a.footnote-backref').forEach(($backref) => {
+            if ($backref.getAttribute('href') === `#${oldRefId}`) {
+              $backref.setAttribute('href', `#${newRefId}`);
+            }
+          });
+        }
+
+        footnoteItems.add($item);
+
+        if (window.config?.tooltip && window.CellTooltip) {
+          window.CellTooltip.getOrCreateInstance($ref)?.dispose();
+          $ref.removeAttribute('title');
+          $ref.removeAttribute('data-ct-original-title');
+          $ref.removeAttribute('data-ct-title');
+
+          const instance = window.CellTooltip.getOrCreateInstance($ref, {
+            html: true,
+            title: () => renderFootnoteHtml($item),
+          });
+          tooltipInstances.push({ instance, $item });
+        } else {
+          $ref.setAttribute('title', $item.textContent.trim());
+        }
+      });
+    });
+
+    if (window.fixit && !window.fixit.__customFootnotesPatched) {
+      window.fixit.__customFootnotesPatched = true;
+      window.fixit.initFootnotes = () => this.patchFootnotes();
+    }
+
+    if (!tooltipInstances.length) return this;
+
+    // Refresh any active tooltip once MathJax finishes typesetting the page.
+    const refreshAfterMathJax = () => {
+      const mj = window.MathJax;
+      if (!mj?.startup?.promise) return false;
+      mj.startup.promise
+        .then(() => {
+          const items = Array.from(footnoteItems);
+          const needsTypeset = items.some(
+            ($el) => !$el.querySelector('mjx-container') && /\$|\\\(|\\\[/.test($el.textContent || ''),
+          );
+          if (needsTypeset && mj.typesetPromise) {
+            return mj.typesetPromise(items);
+          }
+          return null;
+        })
+        .then(() => {
+          tooltipInstances.forEach(({ instance }) => instance.refresh());
+        })
+        .catch(() => {});
+      return true;
+    };
+
+    if (!refreshAfterMathJax()) {
+      let attempts = 0;
+      const timer = window.setInterval(() => {
+        attempts += 1;
+        if (refreshAfterMathJax() || attempts >= 60) {
+          window.clearInterval(timer);
+        }
+      }, 100);
+    }
+
+    return this;
+  }
+
+  /**
    * initialize
    * @returns {FixItBlog}
    */
@@ -409,6 +587,7 @@ class FixItBlog {
     this.hello();
     this.patchBackToTopFirefoxProgress();
     this.patchTocScrollSpy();
+    this.patchFootnotes();
     this.initFigureReferences();
     this.initSidenotes();
     return this;

@@ -302,3 +302,35 @@
     display: none;
   }
 }
+
+// Rich HTML + MathJax layout for footnote hover previews.
+.cell-tooltip:has(.footnote-tooltip-content) {
+  .cell-tooltip-inner {
+    max-width: min(26rem, calc(100vw - 1.5rem));
+    padding: 0.55rem 0.75rem;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    text-align: start;
+  }
+
+  .footnote-tooltip-content {
+    > p {
+      margin: 0;
+
+      + p {
+        margin-top: 0.45em;
+      }
+    }
+
+    mjx-container {
+      font-size: 0.95em;
+    }
+
+    mjx-container[display="true"] {
+      max-width: 100%;
+      margin-block: 0.4em !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+  }
+}
