@@ -956,6 +956,7 @@ cdn = "https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml-nofont.js"
 # syntax: <macro> = <definition>
 [page.math.mathjax.macros]
   d = '{\,\mathrm{d}}'  # 微分算子
+  e = '{\mathrm{e}}'  # 自然常数
   aff = '\boldsymbol{\operatorname{aff}}\ ' # 仿射
   relint = '\boldsymbol{\operatorname{relint}}\ ' # 相对内部
   cl = '\boldsymbol{\operatorname{cl}}\ ' # 闭包
