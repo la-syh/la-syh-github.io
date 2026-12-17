@@ -334,3 +334,53 @@
     }
   }
 }
+
+// Code typography enhancements
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--fi-code-font-family) !important;
+  font-variant-ligatures: contextual;
+  line-height: 1.6;
+  font-size: 0.92em;
+}
+
+// Custom Admonitions for Math Notes
+.single .admonition {
+  &.theorem {
+    --fi-admonition-color: #2f6f9f;
+    --fi-admonition-bg-color: rgba(47, 111, 159, 0.10);
+    --fi-admonition-bg-color-collapsed: rgba(47, 111, 159, 0.25);
+  }
+
+  &.axiom {
+    --fi-admonition-color: #9f4f74;
+    --fi-admonition-bg-color: rgba(159, 79, 116, 0.10);
+    --fi-admonition-bg-color-collapsed: rgba(159, 79, 116, 0.25);
+  }
+
+  &.proof {
+    --fi-admonition-color: #5f6368;
+    --fi-admonition-bg-color: rgba(95, 99, 104, 0.10);
+    --fi-admonition-bg-color-collapsed: rgba(95, 99, 104, 0.25);
+  }
+
+  &.lemma {
+    --fi-admonition-color: #7a5c00;
+    --fi-admonition-bg-color: rgba(122, 92, 0, 0.10);
+    --fi-admonition-bg-color-collapsed: rgba(122, 92, 0, 0.25);
+  }
+
+  &.corollary {
+    --fi-admonition-color: #5b5fc7;
+    --fi-admonition-bg-color: rgba(91, 95, 199, 0.10);
+    --fi-admonition-bg-color-collapsed: rgba(91, 95, 199, 0.25);
+  }
+
+  &.definition {
+    --fi-admonition-color: #247a4d;
+    --fi-admonition-bg-color: rgba(36, 122, 77, 0.10);
+    --fi-admonition-bg-color-collapsed: rgba(36, 122, 77, 0.25);
+  }
+}

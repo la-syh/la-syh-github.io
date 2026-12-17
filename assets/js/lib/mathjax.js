@@ -3,7 +3,7 @@ const params = window.config.mathjax || {}
 // Concrete Mathematics pairing:
 // - Variables, Greek letters, digits: Neo Euler (mathjax-euler extension)
 // - \text{}, operators (\max, \ln, \sin, \operatorname{...}), and \mathrm{...}: Computer Modern Concrete
-const concreteFontFamily = 'Computer Modern Concrete, Songti SC, Noto Serif SC, Source Han Serif SC, STSong, SimSun, serif'
+const concreteFontFamily = 'Computer Modern Concrete, Noto Serif SC, Source Han Serif SC, Songti SC, STSong, SimSun, serif'
 
 const hasCJK = (text) => /[\u3400-\u9FFF\uF900-\uFAFF]/.test(text)
 

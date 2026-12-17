@@ -1,0 +1,23 @@
+// ==============================
+// Override Variables (FixIt v0.4)
+// ==============================
+@forward "variables" with (
+  $global-font-family: (
+    "Noto Serif",
+    "Noto Serif SC",
+    "Source Han Serif SC",
+    "思源宋体 SC",
+    "Songti SC",
+    "PingFang SC",
+    "Microsoft YaHei",
+    serif,
+  ),
+  $code-font-family: (
+    "JetBrains Mono",
+    "Fira Code",
+    "Fira Mono",
+    "Menlo",
+    "Monaco",
+    monospace,
+  ),
+);

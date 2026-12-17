@@ -55,7 +55,7 @@ avatar = ""
 # FixIt 0.3.0 | NEW public Git repository information only then enableGitInfo is true
 [gitInfo]
 # e.g. "https://github.com/hugo-fixit/docs"
-repo = ""
+repo = "https://github.com/la-syh/la-syh-github.io"
 branch = "main"
 # the content directory path relative to the root of the repository
 dir = "content"
@@ -66,13 +66,13 @@ issueTpl = "title=[BUG]%20{title}&body=|Field|Value|%0A|-|-|%0A|Title|{title}|%0
 # App icon config
 [app]
 # optional site title override for the app when added to an iOS home screen or Android launcher
-title = "FixIt"
+title = "LA's blog"
 # whether to omit favicon resource links
 noFavicon = false
 # modern SVG favicon to use in place of older style .png and .ico files
 svgFavicon = ""
 # Safari mask icon color
-iconColor = "#5bbad5"
+iconColor = ""
 # Windows v8-10 tile color
 tileColor = "#da532c"
 
@@ -83,7 +83,7 @@ dark = "#252627"
 
 # Search config
 [search]
-enable = false
+enable = true
 # type of search engine ["algolia", "fuse", "cse", "post-chat"]
 type = "fuse"
 # max index length of the chunked content
@@ -184,7 +184,7 @@ copyright = true
 # whether to show the author
 author = true
 # Site creation year
-since = ""
+since = 2026
 # FixIt 0.2.12 | NEW Public network security only in China (HTML format is supported)
 gov = ""
 # ICP info only in China (HTML format is supported)
@@ -281,11 +281,11 @@ avatarURL = ""
 # FixIt 0.2.17 | NEW identifier of avatar menu link
 avatarMenu = ""
 # title shown in home page (HTML format is supported)
-title = ""
+title = "LA's blog"
 # subtitle shown in home page (HTML format is supported)
 subtitle = ""
 # whether to use typeit animation for subtitle
-typeit = true
+typeit = false
 # whether to show social links
 social = true
 # disclaimer (HTML format is supported)
@@ -299,7 +299,7 @@ paginate = 6
 
 # FixIt 0.2.16 | CHANGED Social config about the author
 [social]
-GitHub = ""
+GitHub = "la-syh"
 Linkedin = ""
 Twitter = ""
 Instagram = ""
@@ -386,7 +386,7 @@ TikTok = ""
 Credly = ""
 Bluesky = ""
 Phone = ""
-Email = ""
+Email = "la-syh@qq.com"
 RSS = true
 
 # custom social links like the following
@@ -574,7 +574,7 @@ data_token = ""
 
 # Cookie consent config
 [cookieconsent]
-enable = true
+enable = false
 
 # text strings used for Cookie consent banner
 [cookieconsent.content]
