@@ -1,7 +1,12 @@
 const params = window.config.mathjax || {}
 
+const mtextFontFamily = 'Palatino, Palatino Linotype, Book Antiqua, EB Garamond, Songti SC, Noto Serif SC, Source Han Serif SC, STSong, SimSun, serif'
+
 const output = {
   font: 'mathjax-newcm',
+  mtextInheritFont: false,
+  mtextFont: mtextFontFamily,
+  unknownFamily: mtextFontFamily,
   ...params.output,
 }
 

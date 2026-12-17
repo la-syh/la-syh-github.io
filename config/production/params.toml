@@ -23,4 +23,5 @@ enable = true
 [customPartials]
 head = [
   "inject/fixit-docs-bookmark.html",
+  "custom/math-fonts.html",
 ]
