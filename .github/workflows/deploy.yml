@@ -58,7 +58,9 @@ jobs:
           echo "Dart Sass: $(sass --version)"
           echo "Hugo: $(hugo version)"
       - name: Hugo build
-        run: hugo --gc --minify --logLevel info
+        run: |
+          git config core.quotepath false
+          hugo --gc --minify --logLevel info
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
         with:
