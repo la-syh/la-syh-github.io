@@ -1,12 +1,59 @@
 const params = window.config.mathjax || {}
 
-const mtextFontFamily = 'Palatino, Palatino Linotype, Book Antiqua, EB Garamond, Songti SC, Noto Serif SC, Source Han Serif SC, STSong, SimSun, serif'
+// Concrete Mathematics pairing:
+// - Variables, Greek letters, digits: Neo Euler (mathjax-euler extension)
+// - \text{}, operators (\max, \ln, \sin, \operatorname{...}), and \mathrm{...}: Computer Modern Concrete
+const concreteFontFamily = 'Computer Modern Concrete, Songti SC, Noto Serif SC, Source Han Serif SC, STSong, SimSun, serif'
+
+const hasCJK = (text) => /[\u3400-\u9FFF\uF900-\uFAFF]/.test(text)
+
+const isAsciiOperatorWord = (text) =>
+  /[A-Za-z]/.test(text) && /^[A-Za-z0-9\s\u00A0\u2000-\u200A.\-']+$/.test(text)
+
+const applyConcreteOperators = (root) => {
+  if (!root || typeof root.walkTree !== 'function') return
+  root.walkTree((node) => {
+    if (!node.isToken || !node.attributes) return
+    if (node.attributes.getExplicit('fontfamily') != null) return
+
+    const isMo = node.isKind('mo')
+    const isMi = node.isKind('mi')
+    if (!isMo && !isMi) return
+
+    const text = typeof node.getText === 'function' ? node.getText() : ''
+    if (!isAsciiOperatorWord(text)) return
+
+    const variant = node.attributes.get('mathvariant')
+    const hasOpClass = node.texClass === 1 || (node.parent?.texClass === 1 && text.length > 1)
+    const isOperator = (isMo || hasOpClass) && (variant === 'normal' || variant === 'bold' || variant === 'bold-italic')
+    const isExplicitRoman = isMi && variant === 'normal'
+
+    if (!isOperator && !isExplicitRoman) return
+
+    const isBold = variant === 'bold' || variant === 'bold-italic'
+    node.attributes.unset('mathvariant')
+    node.attributes.set('fontfamily', concreteFontFamily)
+    node.attributes.set('fontweight', isBold ? 'bold' : 'normal')
+    node.attributes.set('fontstyle', 'normal')
+  })
+}
+
+const waitForConcreteFonts = () => {
+  if (!document.fonts?.load) return Promise.resolve()
+  const loadFonts = Promise.allSettled([
+    document.fonts.load('400 16px "Computer Modern Concrete"'),
+    document.fonts.load('700 16px "Computer Modern Concrete"'),
+    document.fonts.load('italic 400 16px "Computer Modern Concrete"'),
+  ])
+  const timeout = new Promise((resolve) => window.setTimeout(resolve, 2000))
+  return Promise.race([loadFonts, timeout])
+}
 
 const output = {
   font: 'mathjax-newcm',
   mtextInheritFont: false,
-  mtextFont: mtextFontFamily,
-  unknownFamily: mtextFontFamily,
+  mtextFont: concreteFontFamily,
+  unknownFamily: concreteFontFamily,
   ...params.output,
 }
 
@@ -57,9 +104,45 @@ window.MathJax = {
       console.error(`MathJax(${error.package || '?'}): ${error.message}`);
     },
   },
+  startup: {
+    ...params.startup,
+    ready() {
+      MathJax.startup.defaultReady()
+      const outputJax = MathJax.startup.output
+      if (outputJax?.name === 'CHTML' && typeof outputJax.unknownText === 'function') {
+        const origUnknownText = outputJax.unknownText.bind(outputJax)
+        // Concrete Roman already shares TeX's x-height (~0.431em), so keep it at
+        // 100% math-em (matching Neo Euler 1:1) instead of MathJax's 100/scale
+        // shrink for large-x-height system fonts, and avoid locking a stale width.
+        outputJax.unknownText = function (text, variant, width = null) {
+          if (variant === '-explicitFont' && !hasCJK(text)) {
+            return this.html('mjx-utext', { variant }, [this.text(text)])
+          }
+          return origUnknownText(text, variant, width)
+        }
+      }
+    },
+    pageReady() {
+      return waitForConcreteFonts().then(() => MathJax.startup.defaultPageReady())
+    },
+  },
   options: {
     processHtmlClass: 'content',
     ...params.options,
+    renderActions: {
+      ...params.options?.renderActions,
+      concreteOperators: [
+        35,
+        (doc) => {
+          for (const math of doc.math) {
+            applyConcreteOperators(math.root)
+          }
+        },
+        (math) => {
+          applyConcreteOperators(math.root)
+        },
+      ],
+    },
   }
 }
 
