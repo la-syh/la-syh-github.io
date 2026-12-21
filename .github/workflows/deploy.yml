@@ -63,7 +63,7 @@ jobs:
           git config core.quotepath false
           hugo --gc --minify --logLevel info
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           # Upload only the public directory
           path: './public'
